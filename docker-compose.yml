@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    command: gunicorn --bind 0.0.0.0:8000 bookreview.wsgi:application
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    environment:
+      - DB_NAME=bookreview_db
+      - DB_USER=bookreview_user
+      - DB_PASSWORD=securepassword
+      - DB_HOST=db
+      - DB_PORT=5432
+    depends_on:
+      - db
+
+  db:
+    image: postgres:13
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/
+    environment:
+      - POSTGRES_DB=bookreview_db
+      - POSTGRES_USER=bookreview_user
+      - POSTGRES_PASSWORD=securepassword
+
+volumes:
+  postgres_data:
